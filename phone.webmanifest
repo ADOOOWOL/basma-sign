@@ -1,0 +1,34 @@
+{
+ "name": "بصمة",
+ "short_name": "بصمة",
+ "description": "بصمة على الجوال",
+ "start_url": "./phone.html",
+ "scope": "./phone",
+ "id": "./phone.html",
+ "display": "standalone",
+ "orientation": "portrait",
+ "dir": "rtl",
+ "lang": "ar",
+ "background_color": "#F3F6F9",
+ "theme_color": "#0D3B66",
+ "icons": [
+  {
+   "src": "basma-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "basma-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "basma-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
