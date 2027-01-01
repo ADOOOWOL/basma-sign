@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BASMA-PHONE v7 EXEC=https://script.google.com/macros/s/AKfycbxUDmhoaDdp4NoDHJHv8eDnbmTq3T9VV9a03MTINB88SvT7EywYpmhP88w4LXEsMmo/exec -->
+<!-- BASMA-PHONE v8 EXEC=https://script.google.com/macros/s/AKfycbxUDmhoaDdp4NoDHJHv8eDnbmTq3T9VV9a03MTINB88SvT7EywYpmhP88w4LXEsMmo/exec -->
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0D3B66"><meta name="mobile-web-app-capable" content="yes">
@@ -244,7 +244,7 @@ function fuDetail(it){
   h+='<div class="r"><input class="in f1" id="fu_cm" placeholder="أضف تعليق..."><button class="btn p" data-act="fu_cm" data-id="'+it.id+'">أضف</button></div>';
   h+='<div class="r" style="flex-wrap:wrap">'+(it.phone?'<a class="btn sm" href="tel:'+esc(it.phone)+'">📞 اتصال</a>':'')+(it.wa?'<a class="btn sm" href="https://wa.me/'+esc(it.wa)+'" target="_blank" rel="noopener">واتساب</a>':'')+
     (it.doc_id?'<button class="btn sm" data-act="req_open" data-id="'+esc(it.doc_id)+'">الطلب</button>':'')+(it.agency_url?'<a class="btn sm" href="'+esc(it.agency_url)+'" target="_blank" rel="noopener">'+esc(it.agency||'الجهة')+'</a>':'')+
-    '<button class="btn sm" data-act="scan" data-v="'+esc(it.client)+'">📷 مسح مستند</button><button class="btn sm d" data-act="fu_del" data-id="'+it.id+'">حذف</button></div>';
+    '<button class="btn sm" data-act="scan" data-v="'+esc(it.client)+'" data-s="'+esc(it.serial||'')+'">📷 مسح مستند</button><button class="btn sm d" data-act="fu_del" data-id="'+it.id+'">حذف</button></div>';
   if(it.comments.length){h+='<div class="m" style="font-weight:700">التعليقات</div>';it.comments.forEach(function(c){h+='<div class="cm '+esc(c.type)+'"><span class="m">'+dayShort(c.at)+' '+ampm(c.at)+'</span><span class="s">'+esc(c.text)+'</span></div>'})}
   return h;
 }
@@ -298,7 +298,7 @@ function reqDraw(){
   var sts=d.statuses||S.statuses;if(d.status&&!sts.some(function(x){return x.key===d.status}))sts=[{key:d.status,ar:d.status_ar}].concat(sts);S.statuses=sts;
   var h='<div class="top"><div class="r"><button class="chip" data-act="rq_close" style="font-size:18px;height:38px">→</button><div class="f1"><h1 style="font-size:17px">'+esc(d.client||'—')+'</h1><div class="sub"><span class="ltr">'+esc(d.serial||'طلب جديد')+'</span> · '+esc(d.service)+'</div></div></div>'+
     '<div class="r">'+(d.wa?'<a class="btn g f1" href="https://wa.me/'+esc(d.wa)+'" target="_blank" rel="noopener">واتساب</a>':'')+(d.phone?'<a class="btn f1" style="background:rgba(255,255,255,.15);color:#fff;border:none" href="tel:'+esc(d.phone)+'">اتصال</a>':'')+
-    (d.followup?'':'<button class="btn f1" style="background:rgba(255,255,255,.15);color:#fff;border:none" data-act="rq_follow">＋ متابعة</button>')+'<button class="btn f1" style="background:rgba(255,255,255,.15);color:#fff;border:none" data-act="scan" data-v="'+esc(d.client)+'">📷 مسح</button></div></div>'+
+    (d.followup?'':'<button class="btn f1" style="background:rgba(255,255,255,.15);color:#fff;border:none" data-act="rq_follow">＋ متابعة</button>')+'<button class="btn f1" style="background:rgba(255,255,255,.15);color:#fff;border:none" data-act="scan" data-v="'+esc(d.client)+'" data-s="'+esc(d.serial||'')+'">📷 مسح</button></div></div>'+
     '<div id="rqm" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px">';
   h+='<div class="card"><div class="t" style="font-size:13px">الحالة</div><div class="r" style="flex-wrap:wrap">'+sts.map(function(s){return '<button class="btn sm'+(s.key===d.status?' p':'')+'" data-act="rq_st" data-v="'+esc(s.key)+'">'+esc(s.ar)+'</button>'}).join('')+'</div></div>';
   h+='<div class="card"><div class="t" style="font-size:13px">المبالغ (د.ب)</div><div class="grid3"><div><label class="l" for="rq_p">الإجمالي</label><input id="rq_p" class="in ltr" inputmode="decimal" value="'+d.price+'"></div>'+
@@ -429,7 +429,7 @@ function ivTot(){var sub=S.invItems.reduce(function(a,i){return a+(parseFloat(i.
 var SC=null;
 var DOCTYPES=['جواز','بطاقة هوية','سجل تجاري','عقد','شهادة','إيصال'];
 var FILTERS=[['magic','واضح ✨'],['orig','الأصلي'],['bright','ساطع'],['vivid','ألوان قوية'],['nosh','بدون ظل'],['gray','رمادي'],['ink','حبر غامق'],['bw','أبيض وأسود']];
-function scanStart(client){SC={client:client||'',type:'',dest:null,pages:[],cur:0};cvLoad().catch(function(){});
+function scanStart(client,serial){SC={client:client||'',serial:serial||'',picked:client||'',type:'',dest:null,pages:[],cur:0};cvLoad().catch(function(){});
   var o=$('#scan');if(!o){o=document.createElement('div');o.className='full';o.id='scan';$('#app').appendChild(o);history.pushState({scan:1},'')}
   scanWho();
   call('/api/me').then(function(d){S.pcv=d.v||'';var el=$('#sw_v');if(!el)return;
@@ -447,17 +447,18 @@ function scanWho(){
   var draw=function(){
     var q=$('#sw_q').value.trim();SC.client=q;
     var seen={},out=[];
-    function add(n,sub,key){if(!n)return;var k=n.trim();if(seen[k])return;if(!match(q,k+' '+(key||'')))return;seen[k]=1;out.push([k,sub])}
-    if(S.req)S.req.items.forEach(function(r){add(r.client,(r.serial||'جديد')+' · '+r.service,r.serial+' '+r.phone)});
-    if(S.fu)S.fu.items.forEach(function(i){add(i.client,'متابعة · '+i.service,i.serial+' '+i.phone)});
-    (S.scanFolders||[]).forEach(function(n){add(n,'مجلد في العملاء','')});
-    var h=out.slice(0,q?20:6).map(function(x){return '<div class="file'+(x[0]===SC.picked?' picked':'')+'" data-act="sc_pick" data-v="'+esc(x[0])+'"><div class="ic dir">'+(x[0]===SC.picked?'✓':'مجلد')+'</div><div class="f1"><div class="t" style="font-size:14px">'+esc(x[0])+'</div><div class="m">'+esc(x[1])+'</div></div></div>'}).join('');
-    if(q&&!seen[q])h+='<div class="file" data-act="sc_pick" data-v="'+esc(q)+'"><div class="ic">＋</div><div class="f1"><div class="t" style="font-size:14px">«'+esc(q)+'»</div><div class="m">زبون جديد (ينسوى له مجلد)</div></div></div>';
+    function add(n,sub,key,ser){if(!n)return;var k=n.trim(),id=k+'|'+(ser||'');if(seen[id])return;if(!match(q,k+' '+(key||'')+' '+(ser||'')))return;seen[id]=1;seen[k]=1;out.push([k,sub,ser||''])}
+    if(S.req)S.req.items.forEach(function(r){add(r.client,(r.serial||'جديد')+' · '+r.service,r.phone,r.serial)});
+    if(S.fu)S.fu.items.forEach(function(i){add(i.client,'متابعة · '+i.service,i.phone,i.serial)});
+    (S.scanTasks||[]).forEach(function(n){var m=n.match(/^(R\d+) - (.*)$/);if(m)add(m[2],'مجلد الطلب '+m[1],'',m[1])});
+    (S.scanFolders||[]).forEach(function(n){add(n,'مجلد في العملاء','','')});
+    var h=out.slice(0,q?20:6).map(function(x){var on=x[0]===SC.picked&&x[2]===SC.serial;return '<div class="file'+(on?' picked':'')+'" data-act="sc_pick" data-v="'+esc(x[0])+'" data-s="'+esc(x[2])+'"><div class="ic dir">'+(on?'✓':x[2]?'طلب':'مجلد')+'</div><div class="f1"><div class="t" style="font-size:14px">'+esc(x[0])+'</div><div class="m">'+esc(x[1])+'</div></div></div>'}).join('');
+    if(q&&!seen[q])h+='<div class="file" data-act="sc_pick" data-v="'+esc(q)+'" data-s=""><div class="ic">＋</div><div class="f1"><div class="t" style="font-size:14px">«'+esc(q)+'»</div><div class="m">زبون جديد (ينسوى له مجلد)</div></div></div>';
     $('#sw_l').innerHTML=h||'<div class="empty" style="padding:16px">اكتب اسم الزبون أو رقم الطلب</div>';
   };
-  SC.redraw=draw;$('#sw_q').oninput=function(){SC.picked='';draw()};draw();
+  SC.redraw=draw;$('#sw_q').oninput=function(){SC.picked='';SC.serial='';draw()};draw();
   if(!S.req)call('/api/req/list').then(function(d){S.req=d;if($('#sw_q'))draw()}).catch(function(){});
-  if(!S.scanFolders)call('/api/scan/targets').then(function(d){S.scanFolders=d.folders;if($('#sw_q'))draw()}).catch(function(){});
+  if(!S.scanFolders)call('/api/scan/targets').then(function(d){S.scanFolders=d.folders;S.scanTasks=d.tasks||[];if($('#sw_q'))draw()}).catch(function(){});
 }
 
 // ---- الصورة ← صفحة ----
@@ -497,7 +498,7 @@ function scanPages(busy){
   if(!SC.pages.length&&!busy){scanWho();return}
   var pg=SC.pages[SC.cur];
   o.innerHTML='<div class="sctop"><button class="ib" data-act="sc_close" aria-label="رجوع">→</button><div class="f1" style="min-width:0"><div class="t" style="font-size:15px;color:#fff">'+esc(SC.client)+'</div><div class="m" style="color:#C9D6E4">'+
-    (SC.type?esc(SC.type)+' · ':'')+SC.pages.length+' صفحة'+(SC.dest?' · 📁 '+esc(SC.dest.label):'')+'</div></div>'+
+    (SC.serial?esc(SC.serial)+' · ':'')+(SC.type?esc(SC.type)+' · ':'')+SC.pages.length+' صفحة'+(SC.dest?' · 📁 '+esc(SC.dest.label):'')+'</div></div>'+
     '<button class="ib'+(SC.dest?' on':'')+'" data-act="sc_dest" aria-label="مكان الحفظ">📁</button><button class="ib" id="sc_up" data-act="sc_upinfo" aria-label="حالة الإرسال"></button></div>'+
    '<div class="prev2">'+(pg&&!busy?'<img src="'+pg.view+'" alt="صفحة '+(SC.cur+1)+'">':'<div class="spin"></div>')+'</div>'+
    (SC.pages.length>1||busy?'<div class="strip2">'+SC.pages.map(function(p,i){return '<img src="'+p.view+'" data-act="p_sel" data-k="'+i+'" class="'+(i===SC.cur?'on':'')+'" alt="'+(i+1)+'">'}).join('')+'</div>':'')+
@@ -696,7 +697,7 @@ function scanSave(fmt){
   toast('يرسل للكمبيوتر...',30000);
   Promise.all(SC.pages.map(function(p){return p.id?p.id:(p.err||!p.up?upload(p):p.up)})).then(function(){
     var ids=SC.pages.map(function(p){return p.id});if(ids.some(function(x){return !x}))throw new Error('فيه صفحة ما وصلت. اضغط حفظ مرة ثانية.');
-    return call('/api/scan/finish',{ids:ids,format:fmt,client:SC.client,type:SC.type,dest:SC.dest?{root:SC.dest.root,path:SC.dest.path}:null})})
+    return call('/api/scan/finish',{ids:ids,format:fmt,client:SC.client,serial:SC.serial||'',type:SC.type,dest:SC.dest?{root:SC.dest.root,path:SC.dest.path}:null})})
   .then(function(r){var o=$('#scan');SC.pages=[];$('.toast')&&$('.toast').remove();
     o.innerHTML=scanTop('✓ انحفظ','','sc_close')+'<div class="center"><div style="font-size:52px;text-align:center">✅</div><div class="t" style="text-align:center">انحفظ في الكمبيوتر</div>'+
      '<div class="card"><div class="m">الكمبيوتر</div><div class="s ltr" style="text-align:right">'+esc(r.pc||'')+'</div><div class="m">المجلد</div><div class="s nm">'+esc(r.folder)+'</div><div class="m ltr" style="text-align:right;overflow-wrap:anywhere">'+esc(r.path||'')+'</div><div class="m">الملف</div>'+r.files.map(function(f){return '<div class="s nm">'+esc(f)+'</div>'}).join('')+'</div>'+
@@ -729,10 +730,10 @@ document.addEventListener('click',function(e){
   if(t.dataset.tab){S.tab=t.dataset.tab;S.sel=null;$('#main')&&($('#main').scrollTop=0);render();return}
   var a=t.dataset.act,id=t.dataset.id,v=t.dataset.v;
   switch(a){
-  case 'scan':scanStart(v||'');break;
+  case 'scan':scanStart(v||'',t.dataset.s||'');break;
   case 'sc_close':history.back();break;
   case 'sc_type':SC.type=SC.type===v?'':v;document.querySelectorAll('[data-act=sc_type]').forEach(function(x){x.classList.toggle('p',x.dataset.v===SC.type)});break;
-  case 'sc_pick':$('#sw_q').value=v;SC.client=v;SC.picked=v;SC.redraw();break;
+  case 'sc_pick':$('#sw_q').value=v;SC.client=v;SC.picked=v;SC.serial=t.dataset.s||'';SC.redraw();break;
   case 'sc_go':SC.client=$('#sw_q').value.trim();if(!SC.client){toast('اكتب أو اختار الزبون');$('#sw_q').focus();break}openCamera();break;
   case 'sc_more':openCamera();break;
   case 'sc_again':var cl=SC.client;SC.pages=[];SC.cur=0;SC.client=cl;openCamera();break;
