@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BASMA-PHONE v3 EXEC=https://script.google.com/macros/s/AKfycbxUDmhoaDdp4NoDHJHv8eDnbmTq3T9VV9a03MTINB88SvT7EywYpmhP88w4LXEsMmo/exec -->
+<!-- BASMA-PHONE v4 EXEC=https://script.google.com/macros/s/AKfycbxUDmhoaDdp4NoDHJHv8eDnbmTq3T9VV9a03MTINB88SvT7EywYpmhP88w4LXEsMmo/exec -->
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0D3B66"><meta name="mobile-web-app-capable" content="yes">
@@ -75,20 +75,14 @@ label.l{font-size:12.5px;font-weight:600;color:#33475B;display:block;margin-bott
 @keyframes sp{to{transform:rotate(360deg)}}
 .ltr{direction:ltr;unicode-bidi:isolate}
 .it{display:grid;grid-template-columns:1fr 54px 76px 30px;gap:5px;align-items:center}
-.cam{position:absolute;inset:0;background:#0B0F14;color:#fff;display:flex;flex-direction:column}
-.camtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));font-size:13px}
-.camview{flex:1;position:relative;margin:0 10px;border-radius:14px;overflow:hidden;background:#000}
-.camview video{width:100%;height:100%;object-fit:contain;display:block}.camview svg{position:absolute;inset:0;pointer-events:none}
-.camhint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(15,30,46,.8);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
-.camhint.ok{background:rgba(11,143,99,.92)}
-.cambar{height:130px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;padding-bottom:env(safe-area-inset-bottom)}
-.shutter{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 3px #0B0F14}
-.shutter:active{transform:scale(.94)}
-.camth{width:56px;height:72px;position:relative}.camth img{width:100%;height:100%;object-fit:cover;border-radius:8px;border:2px solid #fff}
-.camth span{position:absolute;top:-8px;left:-8px;background:#0B8F63;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
-.flash{position:absolute;inset:0;background:#fff;opacity:.7;animation:fl .25s ease-out forwards}@keyframes fl{to{opacity:0}}
+
 .edbox{position:relative;background:#1C2026;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:14px}
 .edbox img{max-width:100%;max-height:55vh;display:block}.edbox svg{position:absolute;overflow:visible}
+.prev{background:#1C2026;border-radius:14px;min-height:300px;max-height:52vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+.prev img{max-width:100%;max-height:calc(52vh - 20px);object-fit:contain;display:block;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:2px}.strip img{height:74px;border-radius:6px;border:2px solid #D5DEE8;background:#fff;flex-shrink:0}.strip img.on{border-color:#0D3B66}
+.addp2{height:74px;width:56px;flex-shrink:0;border:2px dashed #94A3B8;border-radius:6px;background:none;color:#4A5E73;font-size:12px}
+.file.picked{background:#ECFDF5}
 .pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pages>div{display:flex;flex-direction:column;align-items:center;gap:3px}
 .pages img{width:100%;aspect-ratio:.72;object-fit:contain;background:#fff;border:1px solid #D5DEE8;border-radius:6px}
 .addp{aspect-ratio:.72;border:2px dashed #94A3B8;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#4A5E73;font-size:13px}
@@ -420,22 +414,23 @@ function ivItems(){var h='';S.invItems.forEach(function(it,k){h+='<div class="it
 function ivTot(){var sub=S.invItems.reduce(function(a,i){return a+(parseFloat(i.qty)||0)*(parseFloat(i.price)||0)},0),t=parseFloat(($('#iv_t')||{}).value)||0;$('#iv_tot').textContent=money(sub*(1+t/100))+' د.ب'}
 
 // ================= مسح المستندات =================
-var SC=null,CAM=null;
-var DOCTYPES=['جواز','بطاقة هوية','سجل تجاري','عقد','شهادة','إيصال','أخرى'];
-var FILTERS=[['orig','الأصلي'],['clear','واضح ✨'],['gray','رمادي'],['bw','أبيض وأسود']];
-function scanStart(client){SC={client:client||'',type:'',other:'',dest:null,pages:[],multi:true,fmt:''};
+// الكاميرا: كاميرا الجوال نفسها (أسرع وأسهل). بعد الصورة: قص تلقائي + تحسين، وكل صفحة ترسل للكمبيوتر على طول.
+var SC=null;
+var DOCTYPES=['جواز','بطاقة هوية','سجل تجاري','عقد','شهادة','إيصال'];
+var FILTERS=[['clear','واضح ✨'],['orig','الأصلي'],['gray','رمادي'],['bw','أبيض وأسود']];
+function scanStart(client){SC={client:client||'',type:'',dest:null,pages:[],cur:0};
   var o=$('#scan');if(!o){o=document.createElement('div');o.className='full';o.id='scan';$('#app').appendChild(o);history.pushState({scan:1},'')}
   scanWho()}
-function scanClose(){camStop();var o=$('#scan');if(o)o.remove();SC=null}
+function scanClose(){var o=$('#scan');if(o)o.remove();SC=null}
 function scanTop(title,sub,back){return '<div class="top"><div class="r"><button class="chip" data-act="'+(back||'sc_close')+'" style="font-size:18px;height:38px" aria-label="رجوع">→</button><div class="f1"><h1 style="font-size:17px">'+esc(title)+'</h1><div class="sub">'+esc(sub)+'</div></div></div></div>'}
+function camInput(){return '<input type="file" id="sc_file" accept="image/*" capture="environment" style="display:none">'}
+function openCamera(){var f=$('#sc_file');if(!f)return;f.value='';f.onchange=function(){if(f.files[0])addShot(f.files[0])};f.click()}
 function scanWho(){
   var o=$('#scan');
   o.innerHTML=scanTop('مسح مستند','لمن المستند؟')+'<div style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px">'+
-   '<input class="in" id="sw_q" placeholder="ابحث: رقم الطلب أو الاسم..." value="'+esc(SC.client)+'"><div id="sw_sel"></div><div id="sw_l" class="list"></div>'+
-   '<div class="t" style="font-size:13px">نوع المستند</div><div class="r" style="flex-wrap:wrap">'+DOCTYPES.map(function(t){return '<button class="btn sm'+(SC.type===t?' p':'')+'" data-act="sc_type" data-v="'+t+'">'+t+'</button>'}).join('')+'</div>'+
-   '<input class="in" id="sw_other" placeholder="اكتب نوع المستند" style="display:'+(SC.type==='أخرى'?'block':'none')+'" value="'+esc(SC.other)+'">'+
-   '<label class="r s card" style="flex-direction:row"><input type="checkbox" id="sw_multi"'+(SC.multi?' checked':'')+'> أكثر من صفحة (تصوّر الصفحات ورا بعض)</label>'+
-   '<button class="btn g w" data-act="sc_go" style="height:52px;font-size:16px;font-weight:700">📷 ابدأ التصوير</button></div>';
+   '<input class="in" id="sw_q" placeholder="ابحث: رقم الطلب أو الاسم..." value="'+esc(SC.client)+'"><div id="sw_l" class="list"></div>'+
+   '<div class="m">نوع المستند (اختياري — يطلع في اسم الملف)</div><div class="r" style="flex-wrap:wrap">'+DOCTYPES.map(function(t){return '<button class="btn sm'+(SC.type===t?' p':'')+'" data-act="sc_type" data-v="'+t+'">'+t+'</button>'}).join('')+'</div>'+
+   '<button class="btn g w" data-act="sc_go" style="height:56px;font-size:17px;font-weight:700">📷 صوّر</button>'+camInput()+'</div>';
   var draw=function(){
     var q=$('#sw_q').value.trim();SC.client=q;
     var seen={},out=[];
@@ -443,89 +438,71 @@ function scanWho(){
     if(S.req)S.req.items.forEach(function(r){add(r.client,(r.serial||'جديد')+' · '+r.service,r.serial+' '+r.phone)});
     if(S.fu)S.fu.items.forEach(function(i){add(i.client,'متابعة · '+i.service,i.serial+' '+i.phone)});
     (S.scanFolders||[]).forEach(function(n){add(n,'مجلد في العملاء','')});
-    var h=out.slice(0,q?25:8).map(function(x){return '<div class="file" data-act="sc_pick" data-v="'+esc(x[0])+'"><div class="ic dir">مجلد</div><div class="f1"><div class="t" style="font-size:14px">'+esc(x[0])+'</div><div class="m">'+esc(x[1])+'</div></div></div>'}).join('');
+    var h=out.slice(0,q?20:6).map(function(x){return '<div class="file'+(x[0]===SC.picked?' picked':'')+'" data-act="sc_pick" data-v="'+esc(x[0])+'"><div class="ic dir">'+(x[0]===SC.picked?'✓':'مجلد')+'</div><div class="f1"><div class="t" style="font-size:14px">'+esc(x[0])+'</div><div class="m">'+esc(x[1])+'</div></div></div>'}).join('');
     if(q&&!seen[q])h+='<div class="file" data-act="sc_pick" data-v="'+esc(q)+'"><div class="ic">＋</div><div class="f1"><div class="t" style="font-size:14px">«'+esc(q)+'»</div><div class="m">زبون جديد (ينسوى له مجلد)</div></div></div>';
     $('#sw_l').innerHTML=h||'<div class="empty" style="padding:16px">اكتب اسم الزبون أو رقم الطلب</div>';
   };
-  $('#sw_q').oninput=draw;draw();
+  SC.redraw=draw;$('#sw_q').oninput=function(){SC.picked='';draw()};draw();
   if(!S.req)call('/api/req/list').then(function(d){S.req=d;if($('#sw_q'))draw()}).catch(function(){});
   if(!S.scanFolders)call('/api/scan/targets').then(function(d){S.scanFolders=d.folders;if($('#sw_q'))draw()}).catch(function(){});
 }
-function scanGo(){
-  SC.client=$('#sw_q').value.trim();SC.multi=$('#sw_multi').checked;SC.other=$('#sw_other').value.trim();
-  if(!SC.client){toast('اختار الزبون');return}
-  if(!SC.type){toast('اختار نوع المستند');return}
-  if(SC.type==='أخرى'&&!SC.other){toast('اكتب نوع المستند');return}
-  scanCam();
-}
-function docType(){return SC.type==='أخرى'?SC.other:SC.type}
 
-// ---- الكاميرا ----
-function camStop(){if(CAM){clearInterval(CAM.timer);if(CAM.stream)CAM.stream.getTracks().forEach(function(t){t.stop()});CAM=null}}
-function scanCam(){
-  var o=$('#scan');
-  o.innerHTML='<div class="cam"><div class="camtop"><button class="chip" data-act="sc_camback" aria-label="رجوع">✕</button><b>'+esc(SC.client)+' · '+esc(docType())+'</b><span id="cam_st" class="m" style="color:#C9D6E4"></span></div>'+
-   '<div class="camview"><video id="cam_v" playsinline muted autoplay></video><svg id="cam_ov"></svg><div id="cam_hint" class="camhint">وجّه الكاميرا على المستند</div></div>'+
-   '<div class="cambar"><div id="cam_th" class="camth" data-act="sc_review"></div><button class="shutter" data-act="sc_shot" aria-label="تصوير"></button>'+
-   '<button class="btn g" data-act="sc_review" id="cam_next" style="visibility:'+(SC.pages.length?'visible':'hidden')+'">التالي ‹</button></div>'+
-   '<input type="file" id="cam_file" accept="image/*" capture="environment" style="display:none"></div>';
-  camThumb();
-  $('#cam_file').onchange=function(e){var f=e.target.files[0];if(f)addShot(f)};
-  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camFallback();return}
-  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}}).then(function(st){
-    if(!$('#cam_v')){st.getTracks().forEach(function(t){t.stop()});return}
-    CAM={stream:st,quad:null,small:document.createElement('canvas')};
-    var v=$('#cam_v');v.srcObject=st;
-    try{var tr=st.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.indexOf('continuous')>=0)tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
-    CAM.timer=setInterval(camDetect,260);
-  }).catch(function(){camFallback()});
+// ---- الصورة ← صفحة ----
+function bitmap(blob,opt){return createImageBitmap(blob,Object.assign({imageOrientation:'from-image'},opt||{})).catch(function(){return createImageBitmap(blob,opt||{})})}
+function toCanvas(bm){var c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);return c}
+function addShot(file){
+  scanPages(true);
+  bitmap(file,{resizeWidth:240,resizeQuality:'low'}).then(function(sm){           // صورة صغيرة: نلقط فيها الحدود
+    var c=toCanvas(sm),q=detectQuad(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height)||[[0.03,0.03],[0.97,0.03],[0.97,0.97],[0.03,0.97]];
+    var L=2000,w=sm.width>=sm.height?L:Math.round(L*sm.width/sm.height);
+    return bitmap(file,{resizeWidth:w,resizeQuality:'high'}).then(function(bm){      // الكبيرة: فك الصورة بالجوال نفسه (سريع)
+      var pg={bm:bm,quad:q,rot:0,filter:'clear',id:'',up:null};SC.pages.push(pg);SC.cur=SC.pages.length-1;
+      return render1(pg)});
+  }).then(function(){scanPages()}).catch(function(e){scanPages();toast('ما قدرت أقرأ الصورة: '+(e&&e.message||''),4000)});
 }
-function camFallback(){var h=$('#cam_hint');if(h)h.textContent='الكاميرا ما اشتغلت هنا. اضغط زر التصوير وتنفتح كاميرا الجوال.';CAM=null}
-function vidRect(v){var W=v.clientWidth,H=v.clientHeight,vw=v.videoWidth,vh=v.videoHeight;if(!vw)return null;var s=Math.min(W/vw,H/vh);return{x:(W-vw*s)/2,y:(H-vh*s)/2,w:vw*s,h:vh*s}}
-function camDetect(){
-  var v=$('#cam_v');if(!v||!CAM||!v.videoWidth)return;
-  var c=CAM.small,w=220,h=Math.round(w*v.videoHeight/v.videoWidth);c.width=w;c.height=h;
-  var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,w,h);
-  var q=detectQuad(x.getImageData(0,0,w,h).data,w,h);
-  if(q&&CAM.quad){for(var i=0;i<4;i++)for(var j=0;j<2;j++)q[i][j]=CAM.quad[i][j]*0.5+q[i][j]*0.5}
-  CAM.quad=q;
-  var r=vidRect(v),ov=$('#cam_ov'),hint=$('#cam_hint');if(!r)return;
-  ov.setAttribute('width',v.clientWidth);ov.setAttribute('height',v.clientHeight);
-  if(q){ov.innerHTML='<polygon points="'+q.map(function(p){return (r.x+p[0]*r.w)+','+(r.y+p[1]*r.h)}).join(' ')+'" fill="rgba(11,143,99,.18)" stroke="#34D399" stroke-width="3"/>';hint.textContent='✓ لقيت المستند — اثبت وصوّر';hint.classList.add('ok')}
-  else{ov.innerHTML='';hint.textContent='وجّه الكاميرا على المستند';hint.classList.remove('ok')}
+function render1(pg){   // ميلان + فلتر + تدوير ← JPEG، وبعدين يرسل للكمبيوتر بالخلفية
+  if(!pg.warped)pg.warped=warp(pg.bm,pg.quad);
+  var cv=document.createElement('canvas');cv.width=pg.warped.width;cv.height=pg.warped.height;cv.getContext('2d').drawImage(pg.warped,0,0);
+  cv=rotate(applyFilter(cv,pg.filter),pg.rot);
+  var t=document.createElement('canvas'),ts=900/Math.max(cv.width,cv.height);t.width=Math.round(cv.width*ts);t.height=Math.round(cv.height*ts);t.getContext('2d').drawImage(cv,0,0,t.width,t.height);
+  pg.view=t.toDataURL('image/jpeg',0.8);
+  return new Promise(function(res){cv.toBlob(function(b){pg.out=b;pg.id='';pg.up=upload(pg);res()},'image/jpeg',pg.filter==='bw'?0.8:0.86)});
 }
-function camShot(){
-  if(!CAM){$('#cam_file').click();return}
-  var v=$('#cam_v'),tr=CAM.stream.getVideoTracks()[0];
-  $('#cam_st').textContent='يصوّر...';
-  var fromVideo=function(){var c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return new Promise(function(res){c.toBlob(res,'image/jpeg',0.95)})};
-  var p=(window.ImageCapture?new ImageCapture(tr).takePhoto().catch(fromVideo):fromVideo());
-  p.then(function(b){addShot(b)});
-  var f=document.createElement('div');f.className='flash';$('.camview').appendChild(f);setTimeout(function(){f.remove()},250);
+function upload(pg){var b=pg.out;pg.err='';
+  var p=rawUpload(b).then(function(id){if(pg.out===b)pg.id=id;return id}).catch(function(e){if(pg.out===b)pg.err=e.offline?offText(e.message):e.message;throw e});
+  p.catch(function(){}).then(function(){if($('#sc_up'))upStatus()});return p}
+function upStatus(){var el=$('#sc_up');if(!el||!SC)return;var n=SC.pages.length,ok=SC.pages.filter(function(p){return p.id}).length,bad=SC.pages.filter(function(p){return p.err})[0];
+  el.innerHTML=bad?'<span style="color:#B91C1C">⚠ ما وصلت صفحة للكمبيوتر: '+esc(bad.err)+'</span> <button class="btn sm" data-act="sc_retry">إعادة</button>':ok===n?'✓ الصفحات وصلت للكمبيوتر — اختار طريقة الحفظ':'يرسل للكمبيوتر... '+ok+'/'+n}
+function rawUpload(blob){return findApi(false).then(function(base){return fetch(base+'/api/scan/page',{method:'POST',headers:{'Content-Type':'image/jpeg','Authorization':'Bearer '+TOK},body:blob}).catch(function(){throw Offline('net')})})
+  .then(function(r){var ct=r.headers.get('Content-Type')||'';if(ct.indexOf('application/json')<0)throw Offline('net');
+    return r.json().then(function(d){if(r.status===401&&d.error==='unpaired'){logout();throw new Error('unpaired')}
+      if(!r.ok){var e=new Error(d.error==='bad'?'برنامج الكمبيوتر قديم — ثبّت آخر تحديث':d.error||'خطأ');e.code=r.status;throw e}return d.id})})}
+
+// ---- شاشة الصفحات (وحدة بس: معاينة + فلاتر + حفظ) ----
+function scanPages(busy){
+  var o=$('#scan');if(!SC)return;
+  if(!SC.pages.length&&!busy){scanWho();return}
+  var pg=SC.pages[SC.cur],loc=SC.dest?SC.dest.label:'My Tasks ‹ العملاء ‹ '+SC.client;
+  o.innerHTML=scanTop(SC.client,(SC.type?SC.type+' · ':'')+SC.pages.length+' صفحة','sc_close')+
+   '<div style="flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px">'+
+   '<div class="prev">'+(pg&&!busy?'<img src="'+pg.view+'" alt="صفحة '+(SC.cur+1)+'">':'<div class="spin"></div><div class="m" style="color:#C9D6E4">يقص ويحسّن...</div>')+'</div>'+
+   (pg&&!busy?'<div class="grid2" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+FILTERS.map(function(f){return '<button class="btn sm'+(pg.filter===f[0]?' p':'')+'" data-act="pf" data-v="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div>'+
+    '<div class="grid3"><button class="btn sm" data-act="p_crop">✂ قص</button><button class="btn sm" data-act="p_rot">↻ تدوير</button><button class="btn sm d" data-act="p_del">🗑 حذف</button></div>':'')+
+   '<div class="strip">'+SC.pages.map(function(p,i){return '<img src="'+p.view+'" data-act="p_sel" data-k="'+i+'" class="'+(i===SC.cur?'on':'')+'" alt="'+(i+1)+'">'}).join('')+
+    '<button class="addp2" data-act="sc_more" aria-label="صفحة ثانية">＋<br>صفحة</button></div>'+
+   '<div class="card" style="padding:8px 12px"><div class="r"><div class="f1"><div class="m">ينحفظ في</div><div class="s nm" style="font-weight:600">'+esc(loc)+'</div></div><button class="btn sm" data-act="sc_dest">تغيير</button></div></div>'+
+   '<div class="m" id="sc_up" style="text-align:center"></div>'+
+   '<div class="grid2"><button class="btn g" data-act="sc_save" data-v="pdf" style="height:54px;font-weight:700"'+(busy?' disabled':'')+'>حفظ PDF</button><button class="btn p" data-act="sc_save" data-v="jpg" style="height:54px;font-weight:700"'+(busy?' disabled':'')+'>حفظ صور</button></div>'+
+   camInput()+'</div>';
+  upStatus();
 }
-function loadBitmap(blob){return createImageBitmap(blob,{imageOrientation:'from-image'}).catch(function(){return createImageBitmap(blob)})}
-function addShot(blob){
-  loadBitmap(blob).then(function(bm){
-    var s=Math.min(1,2600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
-    var x=c.getContext('2d');x.drawImage(bm,0,0,c.width,c.height);
-    var sw=240,sh=Math.round(sw*c.height/c.width),sc=document.createElement('canvas');sc.width=sw;sc.height=sh;var sx=sc.getContext('2d');sx.drawImage(c,0,0,sw,sh);
-    var q=detectQuad(sx.getImageData(0,0,sw,sh).data,sw,sh)||[[0.04,0.04],[0.96,0.04],[0.96,0.96],[0.04,0.96]];
-    return new Promise(function(res){c.toBlob(res,'image/jpeg',0.9)}).then(function(src){
-      var pg={src:src,quad:q,rot:0,filter:'clear'};SC.pages.push(pg);
-      return processPage(pg).then(function(){
-        var st=$('#cam_st');if(st)st.textContent='';camThumb();
-        if(!SC.multi){camStop();scanEdit(SC.pages.length-1,true)}
-      })});
-  }).catch(function(){toast('ما قدرت أقرأ الصورة')});
-}
-function camThumb(){var t=$('#cam_th');if(!t)return;var p=SC.pages[SC.pages.length-1];
-  t.innerHTML=p?'<img src="'+p.thumb+'" alt=""><span>'+SC.pages.length+'</span>':'';var n=$('#cam_next');if(n)n.style.visibility=SC.pages.length?'visible':'hidden'}
+function reRender(){var pg=SC.pages[SC.cur];scanPages(true);setTimeout(function(){render1(pg).then(function(){scanPages()})},30)}
 
 // ---- لقط حدود الورقة ----
 function detectQuad(d,w,h){
   var n=w*h,g=new Uint8ClampedArray(n),i,x,y;
   for(i=0;i<n;i++)g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
-  var b=new Uint8ClampedArray(n);  // تنعيم 3x3
+  var b=new Uint8ClampedArray(n);
   for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){i=y*w+x;b[i]=(g[i-w-1]+g[i-w]+g[i-w+1]+g[i-1]+g[i]+g[i+1]+g[i+w-1]+g[i+w]+g[i+w+1])/9}
   var hist=new Array(256).fill(0);for(i=0;i<n;i++)hist[b[i]]++;
   var sum=0;for(i=0;i<256;i++)sum+=i*hist[i];var sB=0,wB=0,best=0,thr=128;
@@ -544,7 +521,7 @@ function detectQuad(d,w,h){
     for(var p2=0;p2<n;p2++){if(lab[p2]!==bestL)continue;var X=p2%w,Y=(p2-X)/w,s=X+Y,df=X-Y;
       if(X===0||Y===0||X===w-1||Y===h-1)edge++;
       if(s<tl[2])tl=[X,Y,s];if(s>br[2])br=[X,Y,s];if(df>tr[2])tr=[X,Y,df];if(df<bl[2])bl=[X,Y,df]}
-    if(edge>(w+h)*1.2)return null;   // هذي الخلفية مو الورقة
+    if(edge>(w+h)*1.2)return null;
     var qd=[[tl[0]/w,tl[1]/h],[tr[0]/w,tr[1]/h],[br[0]/w,br[1]/h],[bl[0]/w,bl[1]/h]];
     var a=0;for(var k=0;k<4;k++){var P=qd[k],Q=qd[(k+1)%4];a+=P[0]*Q[1]-Q[0]*P[1]}a=Math.abs(a)/2;
     return a>0.12&&a<0.985?qd:null}
@@ -565,15 +542,17 @@ function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
 function warp(bm,quad){
   var sw=bm.width,sh=bm.height,q=quad.map(function(p){return[p[0]*sw,p[1]*sh]});
   var W=Math.max(dist(q[0],q[1]),dist(q[3],q[2])),H=Math.max(dist(q[0],q[3]),dist(q[1],q[2]));
-  var s=Math.min(1,2200/Math.max(W,H));W=Math.max(8,Math.round(W*s));H=Math.max(8,Math.round(H*s));
-  var sc=document.createElement('canvas');sc.width=sw;sc.height=sh;var sx=sc.getContext('2d');sx.drawImage(bm,0,0);
+  var s=Math.min(1,2000/Math.max(W,H));W=Math.max(8,Math.round(W*s));H=Math.max(8,Math.round(H*s));
+  var sx=toCanvas(bm).getContext('2d');
   var S2=sx.getImageData(0,0,sw,sh).data,out=document.createElement('canvas');out.width=W;out.height=H;
   var ox=out.getContext('2d'),O=ox.createImageData(W,H),D=O.data,h=solveH(q,W,H),o=0;
   for(var y=0;y<H;y++){for(var x=0;x<W;x++){
     var z=h[6]*x+h[7]*y+1,u=(h[0]*x+h[1]*y+h[2])/z,v=(h[3]*x+h[4]*y+h[5])/z;
     if(u<0)u=0;if(v<0)v=0;if(u>sw-1.001)u=sw-1.001;if(v>sh-1.001)v=sh-1.001;
     var x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,i00=(y0*sw+x0)*4,i10=i00+4,i01=i00+sw*4,i11=i01+4;
-    for(var c=0;c<3;c++){D[o+c]=(S2[i00+c]*(1-fx)+S2[i10+c]*fx)*(1-fy)+(S2[i01+c]*(1-fx)+S2[i11+c]*fx)*fy}
+    D[o]=(S2[i00]*(1-fx)+S2[i10]*fx)*(1-fy)+(S2[i01]*(1-fx)+S2[i11]*fx)*fy;
+    D[o+1]=(S2[i00+1]*(1-fx)+S2[i10+1]*fx)*(1-fy)+(S2[i01+1]*(1-fx)+S2[i11+1]*fx)*fy;
+    D[o+2]=(S2[i00+2]*(1-fx)+S2[i10+2]*fx)*(1-fy)+(S2[i01+2]*(1-fx)+S2[i11+2]*fx)*fy;
     D[o+3]=255;o+=4}}
   ox.putImageData(O,0,0);return out;
 }
@@ -582,9 +561,10 @@ function applyFilter(cv,f){
   var W=cv.width,H=cv.height,x=cv.getContext('2d'),im=x.getImageData(0,0,W,H),d=im.data,n=W*H,i;
   var hist=new Array(256).fill(0);for(i=0;i<n;i++)hist[(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8]++;
   var lo=0,hi=255,acc=0;for(i=0;i<256;i++){acc+=hist[i];if(acc>n*0.01){lo=i;break}}acc=0;for(i=255;i>=0;i--){acc+=hist[i];if(acc>n*0.03){hi=i;break}}
-  if(hi-lo<30){lo=0;hi=255}var k=255/(hi-lo);
-  if(f==='clear'){for(i=0;i<n*4;i+=4)for(var c=0;c<3;c++){var v=(d[i+c]-lo)*k;d[i+c]=v<0?0:v>255?255:255*Math.pow(v/255,0.85)}}
-  else if(f==='gray'){for(i=0;i<n*4;i+=4){var g=((d[i]*77+d[i+1]*150+d[i+2]*29)>>8),v2=(g-lo)*k;v2=v2<0?0:v2>255?255:v2;d[i]=d[i+1]=d[i+2]=v2}}
+  if(hi-lo<30){lo=0;hi=255}var k=255/(hi-lo),lut=new Uint8ClampedArray(256);
+  for(i=0;i<256;i++){var v=(i-lo)*k;v=v<0?0:v>255?255:v;lut[i]=f==='clear'?255*Math.pow(v/255,0.85):v}
+  if(f==='clear'){for(i=0;i<n*4;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}}
+  else if(f==='gray'){for(i=0;i<n*4;i+=4){d[i]=d[i+1]=d[i+2]=lut[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]}}
   else if(f==='bw'){
     var G=new Uint8Array(n);for(i=0;i<n;i++)G[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
     var I=new Float64Array((W+1)*(H+1));for(var y=0;y<H;y++){var row=0;for(var xx=0;xx<W;xx++){row+=G[y*W+xx];I[(y+1)*(W+1)+xx+1]=I[y*(W+1)+xx+1]+row}}
@@ -595,60 +575,45 @@ function applyFilter(cv,f){
 }
 function rotate(cv,rot){if(!rot)return cv;var o=document.createElement('canvas'),q=rot%180!==0;o.width=q?cv.height:cv.width;o.height=q?cv.width:cv.height;
   var x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(rot*Math.PI/180);x.drawImage(cv,-cv.width/2,-cv.height/2);return o}
-function processPage(pg){
-  return loadBitmap(pg.src).then(function(bm){
-    var cv=rotate(applyFilter(warp(bm,pg.quad),pg.filter),pg.rot);
-    var t=document.createElement('canvas'),ts=240/Math.max(cv.width,cv.height);t.width=Math.round(cv.width*ts);t.height=Math.round(cv.height*ts);t.getContext('2d').drawImage(cv,0,0,t.width,t.height);
-    pg.thumb=t.toDataURL('image/jpeg',0.7);
-    return new Promise(function(res){cv.toBlob(function(b){pg.out=b;res()},'image/jpeg',pg.filter==='bw'?0.8:0.85)})});
-}
-function scanEdit(i,fresh){
-  var pg=SC.pages[i],o=$('#scan');SC.edit={i:i,quad:pg.quad.map(function(p){return p.slice()}),filter:pg.filter,rot:pg.rot,fresh:fresh};
-  o.innerHTML=scanTop('صفحة '+(i+1)+' من '+SC.pages.length,'قص وتحسين','sc_editback')+'<div style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px">'+
-   '<div id="ed_box" class="edbox"><img id="ed_img" alt=""><svg id="ed_svg"></svg></div><div class="m" style="text-align:center">اسحب الزوايا لو الحدود مو مضبوطة — الميلان ينعدل لحاله</div>'+
-   '<div class="grid2" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+FILTERS.map(function(f){return '<button class="btn sm'+(SC.edit.filter===f[0]?' p':'')+'" data-act="ed_f" data-v="'+f[0]+'" style="height:48px">'+f[1]+'</button>'}).join('')+'</div>'+
-   '<div class="r"><button class="btn" data-act="ed_rot">↻ تدوير</button><button class="btn" data-act="ed_all">كامل الصورة</button><button class="btn d" data-act="ed_del">🗑 حذف</button></div>'+
-   '<button class="btn p w" data-act="ed_ok" style="height:48px;font-weight:700">تم ✓</button></div>';
-  var img=$('#ed_img'),url=URL.createObjectURL(pg.src);img.onload=function(){edDraw()};img.src=url;SC.edit.url=url;
+
+// ---- القص اليدوي (اختياري) ----
+function scanCrop(){
+  var pg=SC.pages[SC.cur],o=$('#scan');SC.edit={quad:pg.quad.map(function(p){return p.slice()})};
+  var src=toCanvas(pg.bm),s=900/Math.max(src.width,src.height),t=document.createElement('canvas');t.width=Math.round(src.width*s);t.height=Math.round(src.height*s);t.getContext('2d').drawImage(src,0,0,t.width,t.height);
+  o.innerHTML=scanTop('قص الصفحة '+(SC.cur+1),'اسحب الزوايا الأربع على حدود الورقة','cr_back')+'<div style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px">'+
+   '<div id="ed_box" class="edbox"><img id="ed_img" alt="" src="'+t.toDataURL('image/jpeg',0.8)+'"><svg id="ed_svg"></svg></div>'+
+   '<div class="grid2"><button class="btn" data-act="cr_all">كامل الصورة</button><button class="btn" data-act="cr_auto">تلقائي</button></div>'+
+   '<button class="btn p w" data-act="cr_ok" style="height:50px;font-weight:700">تم ✓</button></div>';
+  SC.edit.auto=pg.quad.map(function(p){return p.slice()});
+  var img=$('#ed_img');if(img.complete)edDraw();else img.onload=edDraw;
 }
 function edDraw(){
   var img=$('#ed_img'),svg=$('#ed_svg');if(!img)return;var W=img.clientWidth,H=img.clientHeight,q=SC.edit.quad;
   svg.setAttribute('width',W);svg.setAttribute('height',H);svg.style.width=W+'px';svg.style.height=H+'px';svg.style.left=img.offsetLeft+'px';svg.style.top=img.offsetTop+'px';
   svg.innerHTML='<polygon points="'+q.map(function(p){return p[0]*W+','+p[1]*H}).join(' ')+'" fill="rgba(11,143,99,.12)" stroke="#34D399" stroke-width="2"/>'+
-   q.map(function(p,k){return '<circle data-k="'+k+'" cx="'+p[0]*W+'" cy="'+p[1]*H+'" r="14" fill="#fff" stroke="#0B8F63" stroke-width="3" style="touch-action:none"/>'}).join('');
+   q.map(function(p,k){return '<circle data-k="'+k+'" cx="'+p[0]*W+'" cy="'+p[1]*H+'" r="16" fill="rgba(255,255,255,.9)" stroke="#0B8F63" stroke-width="3" style="touch-action:none"/>'}).join('');
   svg.querySelectorAll('circle').forEach(function(c){c.addEventListener('pointerdown',function(e){e.preventDefault();c.setPointerCapture(e.pointerId);var k=+c.dataset.k;
     var mv=function(ev){var r=img.getBoundingClientRect();q[k]=[Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height))];
       var cs=svg.querySelectorAll('circle');cs[k].setAttribute('cx',q[k][0]*W);cs[k].setAttribute('cy',q[k][1]*H);svg.querySelector('polygon').setAttribute('points',q.map(function(p){return p[0]*W+','+p[1]*H}).join(' '))};
     var up=function(){c.removeEventListener('pointermove',mv);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up)};
     c.addEventListener('pointermove',mv);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)})});
 }
-function edDone(){var e=SC.edit,pg=SC.pages[e.i];pg.quad=e.quad;pg.filter=e.filter;pg.rot=e.rot;URL.revokeObjectURL(e.url);
-  toast('يجهّز الصفحة...',8000);processPage(pg).then(function(){$('.toast')&&$('.toast').remove();SC.edit=null;scanReview()})}
 
-// ---- مراجعة وحفظ ----
-function scanReview(){
-  camStop();var o=$('#scan');if(!SC.pages.length){scanCam();return}
-  var loc=SC.dest?SC.dest.label:'My Tasks ‹ العملاء ‹ '+SC.client;
-  o.innerHTML=scanTop('مراجعة وحفظ',SC.pages.length+' صفحة · '+docType()+' · '+SC.client,'sc_back_cam')+'<div style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px">'+
-   '<div class="pages">'+SC.pages.map(function(p,i){return '<div data-act="sc_edit" data-k="'+i+'"><img src="'+p.thumb+'" alt="صفحة '+(i+1)+'"><span class="m">'+(i+1)+' · تعديل</span></div>'}).join('')+
-   '<div class="addp" data-act="sc_more">＋ صفحة</div></div>'+
-   '<div class="card"><div class="m">ينحفظ في</div><div class="r"><div class="t f1 nm" style="font-size:13.5px">'+esc(loc)+'</div><button class="btn sm" data-act="sc_dest">تغيير</button></div>'+(SC.dest?'<button class="btn sm" data-act="sc_dest0">رجّع لملف الزبون</button>':'')+'</div>'+
-   '<div class="t" style="font-size:13px">تحفظه كـ:</div><div class="grid2"><button class="btn'+(SC.fmt==='pdf'?' p':'')+'" data-act="sc_fmt" data-v="pdf">PDF واحد</button><button class="btn'+(SC.fmt==='jpg'?' p':'')+'" data-act="sc_fmt" data-v="jpg">صور ('+SC.pages.length+')</button></div>'+
-   '<button class="btn g w" data-act="sc_save" id="sc_save" style="height:52px;font-size:16px;font-weight:700"'+(SC.fmt?'':' disabled')+'>حفظ</button><div class="m" id="sc_prog" style="text-align:center"></div></div>';
-}
-function rawUpload(blob){return findApi(false).then(function(base){return fetch(base+'/api/scan/page',{method:'POST',headers:{'Content-Type':'image/jpeg','Authorization':'Bearer '+TOK},body:blob})})
-  .then(function(r){return r.json().then(function(d){if(!r.ok){var e=new Error(d.error||'خطأ');e.code=r.status;throw e}return d.id})})}
-function scanSave(){
-  var b=$('#sc_save'),pr=$('#sc_prog');b.disabled=true;var ids=[],i=0;
-  var next=function(){if(i>=SC.pages.length)return Promise.resolve();pr.textContent='يرسل الصفحة '+(i+1)+' من '+SC.pages.length+'...';
-    return rawUpload(SC.pages[i].out).then(function(id){ids.push(id);i++;return next()})};
-  next().then(function(){pr.textContent='يحفظ في الكمبيوتر...';return call('/api/scan/finish',{ids:ids,format:SC.fmt,client:SC.client,type:docType(),dest:SC.dest?{root:SC.dest.root,path:SC.dest.path}:null})})
-  .then(function(r){var o=$('#scan');
+// ---- الحفظ ----
+function scanSave(fmt){
+  if(!SC.client){toast('اختار الزبون');return}
+  var btns=document.querySelectorAll('[data-act=sc_save]');btns.forEach(function(b){b.disabled=true});
+  var el=$('#sc_up');el.textContent='يرسل للكمبيوتر...';
+  Promise.all(SC.pages.map(function(p){return p.id?p.id:(p.err||!p.up?upload(p):p.up)})).then(function(){
+    var ids=SC.pages.map(function(p){return p.id});if(ids.some(function(x){return !x}))throw new Error('فيه صفحة ما وصلت. اضغط حفظ مرة ثانية.');
+    el.textContent='يحفظ في الكمبيوتر...';
+    return call('/api/scan/finish',{ids:ids,format:fmt,client:SC.client,type:SC.type,dest:SC.dest?{root:SC.dest.root,path:SC.dest.path}:null})})
+  .then(function(r){var o=$('#scan');SC.pages=[];
     o.innerHTML=scanTop('✓ انحفظ','','sc_close')+'<div class="center"><div style="font-size:52px;text-align:center">✅</div><div class="t" style="text-align:center">انحفظ في الكمبيوتر</div>'+
      '<div class="card"><div class="m">المجلد</div><div class="s nm">'+esc(r.folder)+'</div><div class="m">الملف</div>'+r.files.map(function(f){return '<div class="s nm">'+esc(f)+'</div>'}).join('')+'</div>'+
-     '<button class="btn g w" data-act="sc_again" style="height:50px">📷 مستند ثاني لنفس الزبون</button><button class="btn w" data-act="sc_close">إغلاق</button></div>';
-    SC.pages=[];S.files=null;S.scanFolders=null})
-  .catch(function(e){b.disabled=false;pr.textContent='';fail(e)});
+     '<button class="btn g w" data-act="sc_again" style="height:52px">📷 مستند ثاني لنفس الزبون</button><button class="btn w" data-act="sc_close">إغلاق</button>'+camInput()+'</div>';
+    S.files=null;S.scanFolders=null})
+  .catch(function(e){btns.forEach(function(b){b.disabled=false});el.innerHTML='<span style="color:#B91C1C">⚠ '+esc(e.offline?offText(e.message):e.message)+'</span>'});
 }
 function destPicker(root,path){
   call('/api/files/list',{root:root||'tasks',path:path||''}).then(function(d){
@@ -656,7 +621,7 @@ function destPicker(root,path){
     sheet('<h2>اختار المجلد</h2>'+'<div class="r" style="flex-wrap:wrap">'+d.roots.map(function(r){return '<button class="btn sm'+(r.key===d.root?' p':'')+'" data-act="dp_root" data-v="'+r.key+'">'+esc(r.name)+'</button>'}).join('')+'</div>'+
      '<div class="crumb">'+(parts.length?'<button class="btn sm" data-act="dp_up">↑ رجوع</button>':'')+'<span class="nm">'+esc([rn].concat(parts).join(' ‹ '))+'</span></div>'+
      '<div class="list" style="max-height:45vh;overflow-y:auto">'+(d.items.filter(function(x){return x.dir}).map(function(x){return '<div class="file" data-act="dp_in" data-n="'+esc(x.name)+'"><div class="ic dir">مجلد</div><div class="f1 t nm" style="font-size:14px">'+esc(x.name)+'</div><span style="color:#94A3B8">‹</span></div>'}).join('')||'<div class="empty" style="padding:14px">ما فيه مجلدات هنا</div>')+'</div>'+
-     '<button class="btn g w" data-act="dp_ok">احفظ هنا</button>');
+     '<button class="btn g w" data-act="dp_ok">احفظ هنا</button><button class="btn w" data-act="dp_reset">رجّع لملف الزبون</button>');
     SC.dp={root:d.root,path:d.path,label:[rn].concat(parts).join(' ‹ ')};
   }).catch(fail);
 }
@@ -665,7 +630,7 @@ function destPicker(root,path){
 function sheet(html){closeSheet();var s=document.createElement('div');s.className='sheet';s.id='sheet';s.innerHTML='<div class="in2">'+html+'<button class="btn w" data-act="sheet_close">إلغاء</button></div>';
   s.addEventListener('click',function(e){if(e.target===s)closeSheet()});$('#app').appendChild(s)}
 function closeSheet(){var s=$('#sheet');if(s)s.remove()}
-window.addEventListener('popstate',function(){if($('#scan')){if(SC&&SC.pages.length&&!confirm('تطلع وتضيّع الصفحات اللي صوّرتها؟')){history.pushState({scan:1},'');return}scanClose();return}var r=$('#rq');if(r)r.remove()});
+window.addEventListener('popstate',function(){if($('#scan')){if(SC&&SC.pages.length&&!confirm('تطلع بدون حفظ؟ الصفحات اللي صوّرتها بتروح.')){history.pushState({scan:1},'');return}scanClose();return}var r=$('#rq');if(r)r.remove()});
 
 // ================= الأحداث =================
 document.addEventListener('input',function(e){var k=e.target.dataset&&e.target.dataset.q;if(!k)return;S.q[k]=e.target.value;
@@ -677,30 +642,28 @@ document.addEventListener('click',function(e){
   switch(a){
   case 'scan':scanStart(v||'');break;
   case 'sc_close':history.back();break;
-  case 'sc_type':SC.type=v;SC.client=$('#sw_q').value.trim();SC.multi=$('#sw_multi').checked;SC.other=$('#sw_other').value;scanWho();break;
-  case 'sc_pick':$('#sw_q').value=v;SC.client=v;$('#sw_q').oninput();$('#sw_l').innerHTML='<div class="file"><div class="ic dir">✓</div><div class="f1 t" style="font-size:14px">'+esc(v)+'</div></div>';break;
-  case 'sc_go':scanGo();break;
-  case 'sc_shot':camShot();break;
-  case 'sc_camback':camStop();if(SC.pages.length)scanReview();else scanWho();break;
-  case 'sc_review':if(SC.pages.length)scanReview();break;
-  case 'sc_back_cam':scanCam();break;
-  case 'sc_more':scanCam();break;
-  case 'sc_edit':scanEdit(+t.dataset.k);break;
-  case 'sc_editback':if(SC.edit.fresh){URL.revokeObjectURL(SC.edit.url);SC.edit=null;scanReview()}else{URL.revokeObjectURL(SC.edit.url);SC.edit=null;scanReview()}break;
-  case 'ed_f':SC.edit.filter=v;document.querySelectorAll('[data-act=ed_f]').forEach(function(x){x.classList.toggle('p',x.dataset.v===v)});break;
-  case 'ed_rot':SC.edit.rot=(SC.edit.rot+90)%360;t.textContent='↻ تدوير'+(SC.edit.rot?' ('+SC.edit.rot+'°)':'');toast(SC.edit.rot?'بتندوّر '+SC.edit.rot+'° لما تضغط «تم»':'بدون تدوير',1500);break;
-  case 'ed_all':SC.edit.quad=[[0,0],[1,0],[1,1],[0,1]];edDraw();break;
-  case 'ed_del':if(confirm('تحذف هالصفحة؟')){URL.revokeObjectURL(SC.edit.url);SC.pages.splice(SC.edit.i,1);SC.edit=null;scanReview()}break;
-  case 'ed_ok':edDone();break;
-  case 'sc_fmt':SC.fmt=v;document.querySelectorAll('[data-act=sc_fmt]').forEach(function(x){x.classList.toggle('p',x.dataset.v===v)});$('#sc_save').disabled=false;break;
-  case 'sc_save':scanSave();break;
+  case 'sc_type':SC.type=SC.type===v?'':v;document.querySelectorAll('[data-act=sc_type]').forEach(function(x){x.classList.toggle('p',x.dataset.v===SC.type)});break;
+  case 'sc_pick':$('#sw_q').value=v;SC.client=v;SC.picked=v;SC.redraw();break;
+  case 'sc_go':SC.client=$('#sw_q').value.trim();if(!SC.client){toast('اكتب أو اختار الزبون');$('#sw_q').focus();break}openCamera();break;
+  case 'sc_more':openCamera();break;
+  case 'sc_again':var cl=SC.client;SC.pages=[];SC.cur=0;SC.client=cl;openCamera();break;
+  case 'p_sel':SC.cur=+t.dataset.k;scanPages();break;
+  case 'pf':SC.pages[SC.cur].filter=v;reRender();break;
+  case 'p_rot':var pr=SC.pages[SC.cur];pr.rot=(pr.rot+90)%360;reRender();break;
+  case 'p_del':if(confirm('تحذف هالصفحة؟')){SC.pages.splice(SC.cur,1);SC.cur=Math.max(0,SC.cur-1);scanPages()}break;
+  case 'p_crop':scanCrop();break;
+  case 'cr_back':SC.edit=null;scanPages();break;
+  case 'cr_all':SC.edit.quad=[[0,0],[1,0],[1,1],[0,1]];edDraw();break;
+  case 'cr_auto':SC.edit.quad=SC.edit.auto.map(function(p){return p.slice()});edDraw();break;
+  case 'cr_ok':var pc=SC.pages[SC.cur];pc.quad=SC.edit.quad;pc.warped=null;SC.edit=null;reRender();break;
+  case 'sc_save':scanSave(v);break;
+  case 'sc_retry':SC.pages.forEach(function(p){if(p.err)p.up=upload(p)});upStatus();break;
   case 'sc_dest':destPicker('tasks','');break;
-  case 'sc_dest0':SC.dest=null;scanReview();break;
   case 'dp_root':destPicker(v,'');break;
   case 'dp_in':destPicker(SC.dp.root,(SC.dp.path?SC.dp.path+'/':'')+t.dataset.n);break;
   case 'dp_up':var dpp=SC.dp.path.split('/');dpp.pop();destPicker(SC.dp.root,dpp.join('/'));break;
-  case 'dp_ok':SC.dest={root:SC.dp.root,path:SC.dp.path,label:SC.dp.label};closeSheet();scanReview();break;
-  case 'sc_again':var cl=SC.client;SC={client:cl,type:'',other:'',dest:null,pages:[],multi:true,fmt:''};scanWho();break;
+  case 'dp_ok':SC.dest={root:SC.dp.root,path:SC.dp.path,label:SC.dp.label};closeSheet();scanPages();break;
+  case 'dp_reset':SC.dest=null;closeSheet();scanPages();break;
   case 'retry':S.offline=false;API='';S.fu=S.req=S.notes=S.inv=null;S.files=null;render();break;
   case 'copyv':copy(v);break;
   case 'sheet_close':closeSheet();break;
