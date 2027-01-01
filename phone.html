@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BASMA-PHONE v8 EXEC=https://script.google.com/macros/s/AKfycbxUDmhoaDdp4NoDHJHv8eDnbmTq3T9VV9a03MTINB88SvT7EywYpmhP88w4LXEsMmo/exec -->
+<!-- BASMA-PHONE v9 EXEC=https://script.google.com/macros/s/AKfycbxUDmhoaDdp4NoDHJHv8eDnbmTq3T9VV9a03MTINB88SvT7EywYpmhP88w4LXEsMmo/exec -->
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0D3B66"><meta name="mobile-web-app-capable" content="yes">
@@ -87,6 +87,7 @@ label.l{font-size:12.5px;font-weight:600;color:#33475B;display:block;margin-bott
 .fchips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 4px;flex-shrink:0;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}
 .fc{height:30px;padding:0 11px;border-radius:999px;border:1px solid #D5DEE8;background:#fff;font-size:12px;white-space:nowrap;flex-shrink:0}.fc.on{background:#0D3B66;color:#fff;border-color:#0D3B66;font-weight:700}
 .tools{display:flex;gap:6px;padding:4px 10px;flex-shrink:0}.tools button{flex:1;height:34px;border-radius:9px;border:1px solid #D5DEE8;background:#fff;font-size:12px}
+.szs{display:flex;gap:4px;padding:4px 10px 0;flex-shrink:0}.sz{flex:1;height:28px;border-radius:8px;border:1px solid #D5DEE8;background:#fff;font-size:11.5px;white-space:nowrap}.sz.on{background:#E1ECF7;border-color:#0D3B66;color:#0D3B66;font-weight:700}
 .saves{display:flex;gap:8px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));flex-shrink:0}.sv{flex:1;height:44px;border:none;border-radius:11px;color:#fff;font-size:14px;font-weight:700}.sv.g{background:#0B8F63}.sv.p{background:#0D3B66}.sv:disabled,.tools button:disabled,.fc:disabled{opacity:.5}
 #scan .edbox{flex:1;min-height:0;border-radius:0}
 .prev{background:#1C2026;border-radius:14px;min-height:300px;max-height:52vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;overflow:hidden}
@@ -474,6 +475,18 @@ function addShot(file){
         return render1(pg)})})
   .then(function(){scanPages()}).catch(function(e){scanPages();toast('ما قدرت أقرأ الصورة: '+(e&&e.message||''),4000)});
 }
+var SIZES=[['orig','الحجم الأصلي'],['200','أقل من 200KB'],['150','أقل من 150KB']];
+function lastSize(){var v='';try{v=localStorage.getItem('b_size')||''}catch(e){}return SIZES.some(function(x){return x[0]===v})?v:'orig'}
+function shrink(blob,max){   // JPEG أصغر من max: نقلل الجودة، ولو ما كفى نصغّر المقاس
+  if(blob.size<=max)return Promise.resolve(blob);
+  return bitmap(blob).then(function(bm){var sc=1;
+    function at(scale,q){var c=document.createElement('canvas');c.width=Math.max(8,Math.round(bm.width*scale));c.height=Math.max(8,Math.round(bm.height*scale));
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);
+      return new Promise(function(res){c.toBlob(res,'image/jpeg',q)})}
+    function tryScale(){var lo=0.35,hi=0.92,best=null,n=0;
+      function step(){if(n++>=6)return Promise.resolve(best);var q=(lo+hi)/2;return at(sc,q).then(function(b){if(b.size<=max){best=b;lo=q}else hi=q;return step()})}
+      return step().then(function(b){if(b)return b;sc*=0.8;if(sc<0.15)return at(sc,0.35);return tryScale()})}
+    return tryScale()})}
 function lastFilter(){var f='';try{f=localStorage.getItem('b_filter')||''}catch(e){}return FILTERS.some(function(x){return x[0]===f})?f:'magic'}
 function render1(pg){   // ميلان + فلتر + تدوير ← JPEG، وبعدين يرسل للكمبيوتر بالخلفية
   if(!pg.warped)pg.warped=warp(pg.bm,pg.quad);
@@ -504,6 +517,7 @@ function scanPages(busy){
    (SC.pages.length>1||busy?'<div class="strip2">'+SC.pages.map(function(p,i){return '<img src="'+p.view+'" data-act="p_sel" data-k="'+i+'" class="'+(i===SC.cur?'on':'')+'" alt="'+(i+1)+'">'}).join('')+'</div>':'')+
    '<div class="fchips">'+FILTERS.map(function(f){return '<button class="fc'+(pg&&pg.filter===f[0]?' on':'')+'" data-act="pf" data-v="'+f[0]+'"'+(busy?' disabled':'')+'>'+f[1]+'</button>'}).join('')+'</div>'+
    '<div class="tools"><button data-act="p_crop"'+(busy?' disabled':'')+'>✂ قص</button><button data-act="p_rot"'+(busy?' disabled':'')+'>↻ تدوير</button><button data-act="p_del"'+(busy?' disabled':'')+'>🗑 حذف</button><button data-act="sc_more">＋ صفحة</button></div>'+
+   '<div class="szs">'+SIZES.map(function(z){return '<button class="sz'+(lastSize()===z[0]?' on':'')+'" data-act="sc_size" data-v="'+z[0]+'">'+z[1]+'</button>'}).join('')+'</div>'+
    '<div class="saves"><button class="sv g" data-act="sc_save" data-v="pdf"'+(busy?' disabled':'')+'>حفظ PDF</button><button class="sv p" data-act="sc_save" data-v="jpg"'+(busy?' disabled':'')+'>حفظ صور</button></div>'+camInput();
   upStatus();
   var on=o.querySelector('.fc.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
@@ -695,10 +709,17 @@ function scanSave(fmt){
   if(!SC.client){toast('اختار الزبون');return}
   var btns=document.querySelectorAll('[data-act=sc_save]');btns.forEach(function(b){b.disabled=true});
   toast('يرسل للكمبيوتر...',30000);
-  Promise.all(SC.pages.map(function(p){return p.id?p.id:(p.err||!p.up?upload(p):p.up)})).then(function(){
-    var ids=SC.pages.map(function(p){return p.id});if(ids.some(function(x){return !x}))throw new Error('فيه صفحة ما وصلت. اضغط حفظ مرة ثانية.');
+  var size=lastSize(),total=0;
+  var ready=size==='orig'?Promise.all(SC.pages.map(function(p){return p.id?p.id:(p.err||!p.up?upload(p):p.up)})).then(function(){
+      var ids=SC.pages.map(function(p){return p.id});if(ids.some(function(x){return !x}))throw new Error('فيه صفحة ما وصلت. اضغط حفظ مرة ثانية.');total=SC.pages.reduce(function(a,p){return a+p.out.size},0);return ids})
+    : (function(){   // نصغّر كل صفحة لين توصل للحجم (للـPDF: الحجم يتقسم على الصفحات)
+      var limit=(+size)*1024,per=fmt==='pdf'?Math.floor((limit-1500*SC.pages.length)/SC.pages.length):limit-512,ids=[],i=0;
+      var next=function(){if(i>=SC.pages.length)return Promise.resolve(ids);var pg=SC.pages[i];
+        return shrink(pg.out,per).then(function(b){total+=b.size;return rawUpload(b)}).then(function(id){ids.push(id);i++;return next()})};
+      return next()})();
+  ready.then(function(ids){
     return call('/api/scan/finish',{ids:ids,format:fmt,client:SC.client,serial:SC.serial||'',type:SC.type,dest:SC.dest?{root:SC.dest.root,path:SC.dest.path}:null})})
-  .then(function(r){var o=$('#scan');SC.pages=[];$('.toast')&&$('.toast').remove();
+  .then(function(r){var o=$('#scan');SC.pages=[];$('.toast')&&$('.toast').remove();r.kb=Math.round(total/1024);
     o.innerHTML=scanTop('✓ انحفظ','','sc_close')+'<div class="center"><div style="font-size:52px;text-align:center">✅</div><div class="t" style="text-align:center">انحفظ في الكمبيوتر</div>'+
      '<div class="card"><div class="m">الكمبيوتر</div><div class="s ltr" style="text-align:right">'+esc(r.pc||'')+'</div><div class="m">المجلد</div><div class="s nm">'+esc(r.folder)+'</div><div class="m ltr" style="text-align:right;overflow-wrap:anywhere">'+esc(r.path||'')+'</div><div class="m">الملف</div>'+r.files.map(function(f){return '<div class="s nm">'+esc(f)+'</div>'}).join('')+'</div>'+
      '<button class="btn w" data-act="sc_reveal">📂 افتح المجلد في الكمبيوتر</button><button class="btn g w" data-act="sc_again" style="height:52px">📷 مستند ثاني لنفس الزبون</button><button class="btn w" data-act="sc_close">إغلاق</button>'+camInput()+'</div>';
@@ -746,6 +767,7 @@ document.addEventListener('click',function(e){
   case 'cr_all':SC.edit.quad=[[0,0],[1,0],[1,1],[0,1]];edDraw();break;
   case 'cr_auto':SC.edit.quad=SC.edit.auto.map(function(p){return p.slice()});edDraw();break;
   case 'cr_ok':var pc=SC.pages[SC.cur];pc.quad=SC.edit.quad;pc.warped=null;SC.edit=null;reRender();break;
+  case 'sc_size':try{localStorage.setItem('b_size',v)}catch(x){}document.querySelectorAll('[data-act=sc_size]').forEach(function(x){x.classList.toggle('on',x.dataset.v===v)});break;
   case 'sc_save':scanSave(v);break;
   case 'sc_reveal':call('/api/scan/reveal').then(function(){toast('✓ انفتح المجلد في شاشة الكمبيوتر')}).catch(fail);break;
   case 'sc_upinfo':var bp=SC.pages.filter(function(p){return p.err})[0];if(bp){toast('⚠ '+bp.err+' — يعيد الإرسال',5000);SC.pages.forEach(function(p){if(p.err)p.up=upload(p)})}else toast(SC.pages.every(function(p){return p.id})?'✓ الصفحات وصلت للكمبيوتر':'⏳ يرسل للكمبيوتر...');break;
