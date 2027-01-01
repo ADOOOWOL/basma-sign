@@ -1,5 +1,5 @@
 // بصمة على الجوال: يحفظ الصفحة نفسها بس (ما يلمس بيانات الكمبيوتر ولا قوقل)
-const C = 'basma-phone-v4';
+const C = 'basma-phone-v5';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['phone.html', 'basma-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
